@@ -1,0 +1,13 @@
+schema_version = 1
+
+[browser]
+always_show_full_path = true
+always_show_status_bar = true
+corner_radius_scale = 0.0
+density = "comfortable"
+remember_folder_views = true
+restore_last_window = true
+show_permanent_deletion = true
+show_size_caption = true
+single_click_location_edit = true
+single_window = true

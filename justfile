@@ -5,7 +5,7 @@ home := env("STOW_TARGET", home_directory())
 # Directories that must exist as real dirs before stowing, so stow links
 # the files inside them instead of folding the whole dir into the repo
 # (apps/plugins write their own files there).
-real_dirs := ".config .config/systemd/user .config/mpv/scripts .config/yazi .config/obs-studio/basic .config/tealdeer pictures"
+real_dirs := ".config .config/systemd/user .config/mpv/scripts .config/yazi .config/obs-studio/basic .config/tealdeer pictures .local/state/noctalia"
 
 # config/ -> ~/.config, home/ -> ~
 stow_config := "stow --dir=" + justfile_directory() + " --target=" + home / ".config"

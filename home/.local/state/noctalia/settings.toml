@@ -1,0 +1,421 @@
+config_version = 20
+
+[audio]
+enable_overdrive = true
+
+[bar.default]
+capsule = true
+capsule_radius = 0
+capsule_thickness = 0.749999986961484
+end = [ "tray", "bluetooth", "network", "battery", "notifications", "clock", "control-center" ]
+font_family = "IosevkaTerm NFM"
+margin_ends = 0
+radius = 0
+scale = 1.250000011175871
+shadow = false
+start = [ "workspaces", "sysmon", "keyboard_layout", "volume", "input_volume", "brightness", "media" ]
+
+[battery]
+warning_threshold = 15
+
+[control_center]
+sidebar = "full"
+sidebar_section = "none"
+
+    [control_center.media]
+    show_visualizer = false
+
+    [[control_center.shortcuts]]
+    type = "wifi"
+
+    [[control_center.shortcuts]]
+    type = "bluetooth"
+
+    [[control_center.shortcuts]]
+    type = "caffeine"
+
+    [[control_center.shortcuts]]
+    type = "nightlight"
+
+[desktop_widgets]
+schema_version = 2
+widget_order = []
+
+    [desktop_widgets.grid]
+    cell_size = 16
+    major_interval = 4
+    visible = true
+
+    [desktop_widgets.widget]
+
+[idle]
+behavior_order = [ "lock", "screen-off", "lock-and-suspend" ]
+
+    [idle.behavior.lock]
+    action = "lock"
+    enabled = true
+    timeout = 600.0
+
+    [idle.behavior.lock-and-suspend]
+    action = "lock_and_suspend"
+    enabled = true
+    timeout = 900.0
+
+    [idle.behavior.screen-off]
+    action = "screen_off"
+    enabled = true
+    timeout = 660.0
+
+[keybinds]
+down = [ "Down", "Ctrl+j" ]
+left = [ "Left", "Ctrl+h" ]
+right = [ "Right", "Ctrl+l" ]
+tab_next = [ "Tab", "Ctrl+n" ]
+tab_previous = [ "Shift+ISO_Left_Tab", "Ctrl+p" ]
+up = [ "Up", "Ctrl+k" ]
+
+[location]
+auto_locate = true
+
+[lockscreen]
+blurred_desktop = true
+fingerprint = false
+
+[lockscreen_widgets]
+enabled = true
+schema_version = 2
+widget_order = [
+    "lockscreen-login-box@WL-1",
+    "lockscreen-login-box@HDMI-A-1",
+    "lockscreen-login-box@Virtual-1",
+    "lockscreen-login-box@winit",
+    "lockscreen-login-box@DP-4",
+    "lockscreen-login-box@DP-3",
+    "lockscreen-login-box@eDP-1",
+    "lockscreen-widget-0000000000000001"
+]
+
+    [lockscreen_widgets.grid]
+    cell_size = 16
+    major_interval = 4
+    visible = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@DP-3"]
+    box_height = 196.0
+    box_width = 720.0
+    cx = 960.0
+    cy = 961.0
+    output = "DP-3"
+    placement_height = 0.0
+    placement_width = 0.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@DP-3".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@DP-4"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 960.0
+    cy = 889.5
+    output = "DP-4"
+    placement_height = 0.0
+    placement_width = 0.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@DP-4".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@HDMI-A-1"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 640.0
+    cy = 601.5
+    output = "HDMI-A-1"
+    placement_height = 1600.0
+    placement_width = 2560.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@HDMI-A-1".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@Virtual-1"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 512.0
+    cy = 569.5
+    output = "Virtual-1"
+    placement_height = 0.0
+    placement_width = 0.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@Virtual-1".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@WL-1"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 478.0
+    cy = 860.0
+    output = "WL-1"
+    placement_height = 1042.0
+    placement_width = 956.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@WL-1".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@eDP-1"]
+    box_height = 70.0
+    box_width = 400.0
+    cx = 960.0
+    cy = 633.0
+    output = "eDP-1"
+    placement_height = 1080.0
+    placement_width = 1920.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@eDP-1".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = true
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "compact"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_session_buttons = true
+        show_unlock_hint = false
+        show_weather = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@winit"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 478.0
+    cy = 843.5
+    output = "winit"
+    placement_height = 0.0
+    placement_width = 0.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@winit".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+    [lockscreen_widgets.widget.lockscreen-widget-0000000000000001]
+    box_height = 112.0
+    box_width = 288.0
+    cx = 960.0
+    cy = 468.0
+    output = "eDP-1"
+    placement_height = 1080.0
+    placement_width = 1920.0
+    rotation = 0.0
+    type = "clock"
+
+        [lockscreen_widgets.widget.lockscreen-widget-0000000000000001.settings]
+        background_opacity = 0.8
+        background_padding = 16
+        background_radius = 0
+        center_text = true
+        clock_style = "digital"
+        format = "{:%H:%M:%S}"
+
+[nightlight]
+temperature_day = 5500
+temperature_night = 3600
+
+[notification]
+background_opacity = 0.9999999776482582
+
+[osd]
+background_opacity = 0.9999999776482582
+position = "top_center"
+
+[plugins]
+enabled = [ "conqazht/share-wifi", "noctalia/umbriel-companion", "prponkshe/umbriel-displays", "egno/vial_keymap" ]
+
+[shell]
+avatar_path = "/home/pencelheimer/pictures/important/ponger-wizard.png"
+clipboard_enabled = false
+corner_radius_scale = 0.0
+font_family = "IosevkaTerm NF"
+polkit_agent = true
+screen_time_enabled = true
+time_format = "{:%H:%M:%S}"
+
+    [shell.panel]
+    open_near_click_control_center = true
+
+    [shell.screenshot]
+    annotate = true
+    confirm_region = true
+    directory = "/home/pencelheimer/pictures/screenshots"
+    remember_last_region = true
+    save_to_file = true
+    show_cursor = true
+
+    [shell.window_switcher]
+    mru = true
+
+[theme]
+builtin = "Nord"
+community_palette = "Gruber Darker"
+source = "community"
+
+    [theme.templates]
+    builtin_ids = [ "gtk3", "gtk4", "luciole", "qt", "umbriel" ]
+    community_ids = [ "vicinae", "obs", "prismlauncher", "steam", "telegram", "zathura" ]
+
+[wallpaper]
+directory = "/home/pencelheimer/pictures/wallpapers"
+transition_on_startup = true
+
+    [wallpaper.automation]
+    enabled = true
+
+    [wallpaper.default]
+    path = "/home/pencelheimer/pictures/wallpapers/pixel-planets.jpg"
+
+    [wallpaper.last]
+    path = "/home/pencelheimer/pictures/wallpapers/pixel-planets.jpg"
+
+    [wallpaper.monitors.eDP-1]
+    path = "/home/pencelheimer/pictures/wallpapers/pixel-planets.jpg"
+
+[widget.Test]
+type = "custom_button"
+
+[widget.active_window]
+icon_size = 20
+min_length = 0
+title_scroll = "always"
+
+[widget.bluetooth]
+show_label = false
+
+[widget.clock]
+format = "{:%b %d - %H:%M:%S}"
+
+[widget.control-center]
+glyph = "adjustments"
+
+[widget.media]
+art_size = 20
+hide_when_no_media = true
+max_length = 140
+title_scroll = "always"
+
+[widget.network]
+show_label = false
+
+[widget.sysmon]
+stat = "ram_pct"
+visualization = "none"
+
+[widget.tray]
+detached_panel = false
+drawer_item_size = 20.0
+pinned = [
+    "TelegramDesktop",
+    "KDE Connect Indicator",
+    "Shelly",
+    "Bitwarden",
+    "Vesktop",
+    "shelly.shellyorg.Notifications",
+    "udiskie",
+    "steam"
+]
+
+[widget.workspaces]
+active_pill_size = 1.0
+empty_color = "tertiary"
+label_source = "name"
+max_label_chars = 3
