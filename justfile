@@ -76,8 +76,3 @@ yazi:
 # Update tealdeer cache
 tealdeer:
     tldr --update
-
-# One-time migration: remove old dotbot symlinks that point into ~/dotfiles/config
-unlink-dotbot:
-    find ~ ~/.config ~/.config/systemd/user ~/.config/mpv ~/.config/yazi ~/.config/tealdeer ~/.config/obs-studio/basic \
-      -maxdepth 1 -type l -lname "$HOME/dotfiles/config/*" -print -delete 2>/dev/null || true
