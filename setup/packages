@@ -1,0 +1,39 @@
+# System packages installed by `just install` (paru -S --needed).
+# One per line; `#` starts a comment.
+
+# tooling
+stow
+just
+
+# apps
+bitwarden
+telegram-desktop
+noctalia
+obs-studio
+mpv
+zathura
+kitty
+
+# desktop
+awww
+dconf
+gammastep
+kanshi
+kdeconnect
+udiskie
+xdg-user-dirs
+xdg-desktop-portal
+xdg-desktop-portal-gnome
+xdg-desktop-portal-gtk
+
+# shell / cli
+fish
+starship
+git
+lazygit
+btop
+eza
+fastfetch
+gdu
+tealdeer
+yazi

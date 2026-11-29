@@ -1,0 +1,22 @@
+[[plugin.deps]]
+use = "yazi-rs/plugins:git"
+rev = "6229767"
+hash = "347cc6b190eb0c2fd60513cc7ae37412"
+
+[[plugin.deps]]
+use = "Rolv-Apneseth/starship"
+rev = "ea92cf4"
+hash = "9776f378459072b6c2875eae5addc49d"
+
+[[plugin.deps]]
+use = "yazi-rs/plugins:term-cwd"
+rev = "6229767"
+hash = "ea4d7108bc2c02738ab652064095905f"
+
+[[plugin.deps]]
+use = "XYenon/clipboard"
+rev = "a2655fd"
+hash = "90625fa33e3372073d60f124c3c867"
+
+[flavor]
+deps = []

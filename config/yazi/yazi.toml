@@ -1,0 +1,17 @@
+[mgr]
+show_hidden = true
+linemode = "size"
+sort_by = "natural"
+
+[input]
+cursor_blink = true
+
+[[plugin.prepend_fetchers]]
+url   = "*"
+run   = "git"
+group = "git"
+
+[[plugin.prepend_fetchers]]
+url   = "*/"
+run   = "git"
+group = "git"

@@ -1,0 +1,19 @@
+[[mgr.prepend_keymap]]
+on = "<C-d>"
+run = "shell --orphan -- dragon-drop %s"
+desc = "Drag'n'drop selection"
+
+[[mgr.prepend_keymap]]
+on  = "y"
+run = [ "yank", 'plugin clipboard -- --action=copy' ]
+desc = "Yank selected files (copy)"
+
+[[mgr.prepend_keymap]]
+on  = "x"
+run = [ "yank --cut", 'plugin clipboard -- --action=copy' ]
+desc = "Yank selected files (cut)"
+
+[[mgr.prepend_keymap]]
+on  = "<C-p>"
+run = [ 'plugin clipboard -- --action=paste' ]
+desc = "Paste yanked system clipboard files"

@@ -1,6 +1,0 @@
-- omnipkg:
-    install:
-      - gammastep
-
-- link:
-    ~/.config/gammastep: files

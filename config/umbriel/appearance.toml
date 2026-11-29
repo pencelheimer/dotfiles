@@ -1,0 +1,43 @@
+[appearance]
+prefer_no_csd = true
+border_width = 2
+corner_radius = 0
+
+[appearance.shadow]
+enabled = true
+
+[appearance.blur]
+enabled = true
+optimized = true
+passes = 3
+radius = 5
+
+[colors]
+accent_primary = "#ffdd33"
+insert_hint = "#ffdd3380"
+error = "#f43841"
+
+[colors.border]
+focused = "#ffdd33"
+unfocused = "#95a99f"
+outer = "#96a6c8"
+
+[appearance.tab_bar]
+style = "titles"
+height = 22
+corner_radius = 0
+padding = 8
+tab_gap = 0
+title_align = "left"
+hide_when_single = true
+overflow = "shrink"
+
+[colors.tab_bar]
+background = "#181818"
+text = "#95a99f"
+active = "#ffdd33"
+active_text = "#181818"
+active_unfocused = "#453d41"
+active_unfocused_text = "#e4e4ef"
+urgent = "#f43841"
+urgent_text = "#181818"
