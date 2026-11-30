@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+# @vicinae.schemaVersion 1
+# @vicinae.title Recorder Preset
+# @vicinae.mode silent
+# @vicinae.icon 🎥
+# @vicinae.description Switch the noctalia screen recorder quality preset
+#
+# Usage: recorder-preset            pick from a menu
+#        recorder-preset <name>     apply a preset directly (e.g. for a keybind)
+
+LAUNCHER=(vicinae dmenu -n "Recorder preset:")
+
+PLUGIN='plugin_settings."noctalia/screen_recorder"'
+CURRENT_MARK="󰗠"
+
+# icon | name | bitrate mode | qp (qp mode) | quality (vbr mode) | fps | audio kbps
+presets=(
+    "󰑴|Lectures|qp|32||10|96"
+    "󰗑|Balanced|qp|27||30|96"
+    "󰊄|Sharp text|qp|24||30|128"
+    "󰊗|Gameplay|vbr||high|60|160"
+)
+
+notify() { notify-send -a "Screen Recorder" -i video "$@"; }
+
+get() { noctalia msg config-get "$PLUGIN.$1" 2>/dev/null | tr -d "'\""; }
+set_val() {
+    local out
+    if ! out=$(noctalia msg config-set "$PLUGIN.$1" "$2" 2>&1) || [[ $out != ok ]]; then
+        notify -u critical "Recorder preset failed" "$1 = $2: $out"
+        exit 1
+    fi
+}
+
+describe() { # mode qp quality fps ab
+    local v
+    if [[ $1 == qp ]]; then v="QP $2"; else v="VBR $3"; fi
+    echo "$v, $4 fps, ${5}k audio"
+}
+
+apply() { # icon name mode qp quality fps ab
+    local icon=$1 name=$2 mode=$3 qp=$4 quality=$5 fps=$6 ab=$7
+
+    # Shared base: HEVC on the GPU, variable frame rate, opus audio
+    set_val video_codec '"hevc"'
+    set_val video_encoder '"gpu"'
+    set_val frame_rate_mode '"vfr"'
+    set_val audio_codec '"opus"'
+
+    set_val video_bitrate_mode "\"$mode\""
+    if [[ $mode == qp ]]; then
+        set_val video_qp "$qp"
+    else
+        set_val video_quality "\"$quality\""
+    fi
+    set_val frame_rate "$fps"
+    set_val audio_bitrate "$ab"
+
+    notify "$icon  Recorder preset: $name" \
+        "$(describe "$mode" "$qp" "$quality" "$fps" "$ab")"$'\n'"Applies to the next recording."
+}
+
+# Direct mode: recorder-preset <name> (case-insensitive)
+if [[ -n $1 ]]; then
+    for p in "${presets[@]}"; do
+        IFS='|' read -r icon name mode qp quality fps ab <<<"$p"
+        if [[ ${name,,} == "${*,,}" ]]; then
+            apply "$icon" "$name" "$mode" "$qp" "$quality" "$fps" "$ab"
+            exit 0
+        fi
+    done
+    notify -u critical "Unknown recorder preset" "$*"
+    exit 1
+fi
+
+# Menu mode: mark the preset that matches the current config
+cur_mode=$(get video_bitrate_mode)
+cur_qp=$(get video_qp)
+cur_quality=$(get video_quality)
+cur_fps=$(get frame_rate)
+cur_ab=$(get audio_bitrate)
+
+menu=()
+for p in "${presets[@]}"; do
+    IFS='|' read -r icon name mode qp quality fps ab <<<"$p"
+    line="$icon  $name — $(describe "$mode" "$qp" "$quality" "$fps" "$ab")"
+    if [[ $mode == "$cur_mode" && $fps == "$cur_fps" && $ab == "$cur_ab" ]] &&
+        { [[ $mode == qp && $qp == "$cur_qp" ]] || [[ $mode == vbr && $quality == "$cur_quality" ]]; }; then
+        line="$line  $CURRENT_MARK"
+    fi
+    menu+=("$line")
+done
+
+choice=$(printf '%s\n' "${menu[@]}" | "${LAUNCHER[@]}")
+[[ -z $choice ]] && exit 0
+
+for i in "${!menu[@]}"; do
+    if [[ ${menu[$i]} == "$choice" ]]; then
+        IFS='|' read -r icon name mode qp quality fps ab <<<"${presets[$i]}"
+        apply "$icon" "$name" "$mode" "$qp" "$quality" "$fps" "$ab"
+        exit 0
+    fi
+done
+
+notify -u critical "Unknown recorder preset" "$choice"
+exit 1

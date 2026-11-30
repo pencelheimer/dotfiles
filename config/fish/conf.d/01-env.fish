@@ -1,5 +1,5 @@
 # update the PATH
-fish_add_path -g ~/.local/bin
+fish_add_path -g ~/.local/bin ~/projects/scripts
 
 set -gx EDITOR nvim
 set -gx MANPAGER nvim +Man!

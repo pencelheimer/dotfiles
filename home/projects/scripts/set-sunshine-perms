@@ -1,0 +1,2 @@
+#!/usr/bin/env sh
+setcap 'cap_sys_admin+p cap_sys_nice+p' "$(readlink -f "$(which sunshine)")"

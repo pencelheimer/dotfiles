@@ -7,13 +7,13 @@ enable_overdrive = true
 capsule = true
 capsule_radius = 0
 capsule_thickness = 0.749999986961484
-end = [ "tray", "bluetooth", "network", "battery", "notifications", "clock", "control-center" ]
+end = [ "tray", "recorder", "bluetooth", "network", "widget", "widget_2", "notifications", "clock", "control-center" ]
 font_family = "IosevkaTerm NFM"
 margin_ends = 0
 radius = 0
 scale = 1.250000011175871
 shadow = false
-start = [ "workspaces", "sysmon", "keyboard_layout", "volume", "input_volume", "brightness", "media" ]
+start = [ "workspaces", "bar", "sysmon", "keyboard_layout", "volume", "input_volume", "brightness", "media" ]
 
 [battery]
 warning_threshold = 15
@@ -319,8 +319,27 @@ background_opacity = 0.9999999776482582
 background_opacity = 0.9999999776482582
 position = "top_center"
 
+[plugin_settings."noctalia/screen_recorder"]
+audio_bitrate = 96
+audio_codec = "opus"
+audio_source = "both"
+directory = "/home/pencelheimer/videos"
+frame_rate = 30
+frame_rate_mode = "vfr"
+video_bitrate_mode = "qp"
+video_codec = "hevc"
+video_encoder = "gpu"
+video_qp = 27
+video_quality = "high"
+
 [plugins]
-enabled = [ "conqazht/share-wifi", "noctalia/umbriel-companion", "prponkshe/umbriel-displays", "egno/vial_keymap" ]
+enabled = [
+    "conqazht/share-wifi",
+    "noctalia/umbriel-companion",
+    "egno/vial_keymap",
+    "piero-93/battery-power-management",
+    "noctalia/screen_recorder"
+]
 
 [shell]
 avatar_path = "/home/pencelheimer/pictures/important/ponger-wizard.png"
@@ -330,6 +349,7 @@ font_family = "IosevkaTerm NF"
 polkit_agent = true
 screen_time_enabled = true
 time_format = "{:%H:%M:%S}"
+umbriel_audio_provider_enabled = true
 
     [shell.panel]
     open_near_click_control_center = true
@@ -348,7 +368,9 @@ time_format = "{:%H:%M:%S}"
 [theme]
 builtin = "Nord"
 community_palette = "Gruber Darker"
-source = "community"
+mode = "dark"
+source = "wallpaper"
+wallpaper_scheme = "vibrant"
 
     [theme.templates]
     builtin_ids = [ "gtk3", "gtk4", "luciole", "qt", "umbriel" ]
@@ -356,19 +378,20 @@ source = "community"
 
 [wallpaper]
 directory = "/home/pencelheimer/pictures/wallpapers"
+fill_mode = "stretch"
 transition_on_startup = true
 
     [wallpaper.automation]
     enabled = true
 
     [wallpaper.default]
-    path = "/home/pencelheimer/pictures/wallpapers/pixel-planets.jpg"
+    path = "/home/pencelheimer/pictures/wallpapers/underwater-pixel.jpg"
 
     [wallpaper.last]
-    path = "/home/pencelheimer/pictures/wallpapers/pixel-planets.jpg"
+    path = "/home/pencelheimer/pictures/wallpapers/underwater-pixel.jpg"
 
     [wallpaper.monitors.eDP-1]
-    path = "/home/pencelheimer/pictures/wallpapers/pixel-planets.jpg"
+    path = "/home/pencelheimer/pictures/wallpapers/underwater-pixel.jpg"
 
 [widget.Test]
 type = "custom_button"
@@ -377,6 +400,9 @@ type = "custom_button"
 icon_size = 20
 min_length = 0
 title_scroll = "always"
+
+[widget.bar]
+type = "noctalia/umbriel-companion:bar"
 
 [widget.bluetooth]
 show_label = false
@@ -396,6 +422,9 @@ title_scroll = "always"
 [widget.network]
 show_label = false
 
+[widget.recorder]
+type = "noctalia/screen_recorder:recorder"
+
 [widget.sysmon]
 stat = "ram_pct"
 visualization = "none"
@@ -413,6 +442,12 @@ pinned = [
     "udiskie",
     "steam"
 ]
+
+[widget.widget]
+type = "conqazht/share-wifi:widget"
+
+[widget.widget_2]
+type = "piero-93/battery-power-management:widget"
 
 [widget.workspaces]
 active_pill_size = 1.0

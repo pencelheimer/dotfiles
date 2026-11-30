@@ -1,0 +1,199 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = [
+#     "yt-dlp",
+#     "faster-whisper",
+#     "av<19",  # av 19 dropped open(metadata_errors=...), which faster-whisper still passes
+#     "httpx",
+# ]
+# ///
+# pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false, reportAny=false, reportArgumentType=false
+import argparse
+import hashlib
+import html
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import yt_dlp
+
+CACHE_DIR = Path.home() / ".cache" / "video-transcripts"
+YDL_OPTS = {"noplaylist": True, "quiet": True, "no_warnings": True, "noprogress": True}
+
+Segment = dict[str, float | str]
+
+
+def log(msg: str) -> None:
+    print(f"transcribe: {msg}", file=sys.stderr)
+
+
+def parse_ts(val: str) -> float:
+    secs = 0.0
+    for part in val.split(":"):
+        secs = secs * 60 + float(part)
+    return secs
+
+
+def parse_vtt(content: str) -> list[Segment]:
+    # YouTube auto captions are rolling: each cue repeats the previous cue's line
+    # and adds a new one, so only lines absent from the previous cue are kept.
+    ts_re = re.compile(r"([\d:.]+)\s+-->\s+([\d:.]+)")
+    segments: list[Segment] = []
+    prev: list[str] = []
+    lines = content.splitlines()
+    i = 0
+    while i < len(lines):
+        m = ts_re.search(lines[i])
+        i += 1
+        if not m:
+            continue
+        cue: list[str] = []
+        while i < len(lines) and lines[i] != "" and not ts_re.search(lines[i]):
+            if text := html.unescape(re.sub(r"<[^>]+>", "", lines[i])).strip():
+                cue.append(text)
+            i += 1
+        new = [line for line in cue if line not in prev]
+        prev = cue or prev
+        if new:
+            segments.append({"start": parse_ts(m[1]), "end": parse_ts(m[2]), "text": " ".join(new)})
+    return segments
+
+
+def pick_track(manual: dict[str, object], auto: dict[str, object], lang: str | None) -> tuple[str, bool] | None:
+    # Auto captions in the original language are "<lang>-orig"; other auto tracks are machine translations.
+    if lang:
+        for key in manual:
+            if key.split("-")[0] == lang:
+                return key, False
+        for key in (f"{lang}-orig", lang):
+            if key in auto:
+                return key, True
+    orig = next((k for k in auto if k.endswith("-orig")), None)
+    if orig:
+        return orig, True
+    return (next(iter(manual)), False) if manual else None
+
+
+def captions(url: str, lang: str | None) -> list[Segment] | None:
+    try:
+        with yt_dlp.YoutubeDL({**YDL_OPTS, "skip_download": True}) as ydl:
+            info = ydl.extract_info(url, download=False)
+        track = pick_track(info.get("subtitles") or {}, info.get("automatic_captions") or {}, lang or info.get("language"))
+        if not track:
+            return None
+        key, is_auto = track
+        with tempfile.TemporaryDirectory() as tmp:
+            opts = {
+                **YDL_OPTS,
+                "skip_download": True,
+                "writesubtitles": not is_auto,
+                "writeautomaticsub": is_auto,
+                "subtitleslangs": [key],
+                "subtitlesformat": "vtt",
+                "outtmpl": f"{tmp}/sub",
+            }
+            with yt_dlp.YoutubeDL(opts) as ydl:
+                ydl.process_ie_result(info, download=True)
+            vtt = next(Path(tmp).glob("*.vtt"), None)
+            return parse_vtt(vtt.read_text(encoding="utf-8", errors="replace")) if vtt else None
+    except Exception:
+        return None
+
+
+def download_audio(url: str, out_dir: str) -> str:
+    with yt_dlp.YoutubeDL({**YDL_OPTS, "format": "bestaudio/best", "outtmpl": f"{out_dir}/audio.%(ext)s"}) as ydl:
+        ydl.download([url])
+    return str(next(Path(out_dir).glob("audio.*")))
+
+
+def transcribe_groq(media: str, lang: str | None, key: str) -> list[Segment]:
+    import httpx
+
+    with tempfile.TemporaryDirectory() as tmp:
+        # 16 kbit/s mono opus fits ~3.5 h under Groq's 25 MB upload limit.
+        audio = f"{tmp}/audio.ogg"
+        subprocess.run(
+            ["ffmpeg", "-nostdin", "-loglevel", "error", "-i", media, "-vn", "-ac", "1", "-ar", "16000", "-c:a", "libopus", "-b:a", "16k", audio],
+            check=True,
+        )
+        with open(audio, "rb") as f:
+            resp = httpx.post(
+                "https://api.groq.com/openai/v1/audio/transcriptions",
+                headers={"Authorization": f"Bearer {key}"},
+                data={"model": "whisper-large-v3-turbo", "response_format": "verbose_json", **({"language": lang} if lang else {})},
+                files={"file": ("audio.ogg", f, "audio/ogg")},
+                timeout=600,
+            )
+    resp.raise_for_status()
+    return [
+        {"start": round(s["start"], 2), "end": round(s["end"], 2), "text": s["text"].strip()}
+        for s in resp.json().get("segments", [])
+        if s["text"].strip()
+    ]
+
+
+def transcribe_local(media: str, lang: str | None) -> list[Segment]:
+    from faster_whisper import WhisperModel
+
+    model = WhisperModel("base", device="cpu", compute_type="int8")
+    segments, _ = model.transcribe(media, beam_size=1, vad_filter=True, language=lang)
+    return [{"start": round(s.start, 2), "end": round(s.end, 2), "text": s.text.strip()} for s in segments if s.text.strip()]
+
+
+def transcribe(media: str, lang: str | None) -> list[Segment]:
+    if key := os.environ.get("GROQ_API_KEY"):
+        try:
+            return transcribe_groq(media, lang, key)
+        except Exception as e:
+            log(f"groq failed ({e}), using local whisper")
+    return transcribe_local(media, lang)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Transcribe video/audio with caching.")
+    parser.add_argument("target", help="URL or local media file")
+    parser.add_argument("--no-timestamps", action="store_true", help="Omit [MM:SS] timestamps")
+    parser.add_argument("--force-whisper", action="store_true", help="Skip online captions")
+    parser.add_argument("--lang", help="Language code hint")
+    parser.add_argument("--no-cache", action="store_true", help="Ignore existing cache")
+    args = parser.parse_args()
+
+    path = Path(args.target).expanduser()
+    is_local = path.exists()
+    if is_local:
+        st = path.stat()
+        source = f"file:{path.resolve()}:{st.st_size}:{st.st_mtime}"
+    else:
+        source = f"url:{args.target.strip()}"
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    cache_file = CACHE_DIR / f"{hashlib.sha256(f'{source}:lang={args.lang or ""}'.encode()).hexdigest()}.json"
+
+    if not args.no_cache and cache_file.exists():
+        segments = json.loads(cache_file.read_text(encoding="utf-8")).get("segments", [])
+    else:
+        segments = None if is_local or args.force_whisper else captions(args.target, args.lang)
+        if not segments:
+            with tempfile.TemporaryDirectory() as tmp:
+                segments = transcribe(str(path.resolve()) if is_local else download_audio(args.target, tmp), args.lang)
+        if segments:
+            cache_file.write_text(json.dumps({"segments": segments}, ensure_ascii=False), encoding="utf-8")
+
+    if not segments:
+        sys.exit("transcribe: no speech found")
+
+    if args.no_timestamps:
+        print(" ".join(str(s["text"]) for s in segments))
+    else:
+        for s in segments:
+            m, sec = divmod(int(float(s["start"])), 60)
+            h, m = divmod(m, 60)
+            print(f"[{h:02d}:{m:02d}:{sec:02d}]" if h else f"[{m:02d}:{sec:02d}]", s["text"])
+
+
+if __name__ == "__main__":
+    main()

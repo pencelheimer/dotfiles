@@ -5,7 +5,7 @@ home := env("STOW_TARGET", home_directory())
 # Directories that must exist as real dirs before stowing, so stow links
 # the files inside them instead of folding the whole dir into the repo
 # (apps/plugins write their own files there).
-real_dirs := ".config .config/systemd/user .config/mpv/scripts .config/yazi .config/obs-studio/basic .config/tealdeer pictures .local/state/noctalia"
+real_dirs := ".config .config/systemd/user .config/mpv/scripts .config/yazi .config/obs-studio/basic .config/tealdeer pictures .local/state/noctalia .local/bin .agents/skills .claude projects"
 
 # config/ -> ~/.config, home/ -> ~
 stow_config := "stow --dir=" + justfile_directory() + " --target=" + home / ".config"
@@ -27,6 +27,7 @@ link:
     for d in {{ real_dirs }}; do mkdir -p "{{ home }}/$d"; done
     {{ stow_config }} --restow config
     {{ stow_home }} --restow home
+    ln -sfnT ../.agents/skills "{{ home }}/.claude/skills"
 
 # Remove all links
 unlink:

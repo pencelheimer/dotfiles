@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+# opds-get — search and download books from any OPDS 1.x catalog.
+#
+# Usage:
+#   OPDS_URL=<catalog root> opds-get search "<query>"
+#   OPDS_URL=<catalog root> opds-get get "<query>" <N> [format] [outdir]
+#
+#   search  lists matching entries, numbered, with available formats
+#   get     downloads entry N from the same search (format: epub, fb2, mobi…;
+#           defaults to the first one offered; outdir defaults to .)
+#
+# Needs: curl, xmllint (libxml2). OPDS 1.x is Atom XML, so xmllint does the parsing.
+set -euo pipefail
+
+: "${OPDS_URL:?set OPDS_URL to the catalog root, e.g. http://localhost:8080/opds}"
+UA="opds-get/1.0"
+
+die() { echo "opds-get: $*" >&2; exit 1; }
+fetch() { curl -fsSL -A "$UA" "$1"; }
+
+# Turn an href into an absolute URL relative to $2
+absurl() {
+  local href=$1 base=$2
+  case $href in
+    http://*|https://*) echo "$href" ;;
+    /*) echo "$(sed -E 's#^(https?://[^/]+).*#\1#' <<<"$base")$href" ;;
+    *)  echo "${base%/*}/$href" ;;
+  esac
+}
+
+xp() { xmllint --xpath "$1" - 2>/dev/null || true; }
+
+# Find the search URL template via the catalog's OpenSearch description
+search_url() {
+  local q=$1 root osd_href osd tmpl
+  root=$(fetch "$OPDS_URL") || die "cannot fetch $OPDS_URL"
+  osd_href=$(xp "string(//*[local-name()='link'][@rel='search'][contains(@type,'opensearchdescription')]/@href)" <<<"$root")
+  if [[ -n $osd_href ]]; then
+    osd=$(fetch "$(absurl "$osd_href" "$OPDS_URL")")
+    tmpl=$(xp "string((//*[local-name()='Url'][contains(@type,'atom')]/@template | //*[local-name()='Url']/@template)[1])" <<<"$osd")
+  else
+    # Some catalogs put the template directly on the link
+    tmpl=$(xp "string(//*[local-name()='link'][@rel='search']/@href)" <<<"$root")
+  fi
+  [[ -n $tmpl ]] || die "catalog has no search link"
+  local enc
+  enc=$(jq -rn --arg s "$q" '$s|@uri')
+  tmpl=${tmpl//\{searchTerms\}/$enc}
+  tmpl=$(sed -E 's/\{[a-zA-Z:]+\?\}//g' <<<"$tmpl")   # drop optional params
+  absurl "$tmpl" "$OPDS_URL"
+}
+
+# Print entries of a feed as TSV: n, title, author, type, url
+entries() {
+  local feed=$1 base=$2 n i title author
+  n=$(xp "count(//*[local-name()='entry'])" <<<"$feed"); n=${n%.*}
+  for ((i = 1; i <= ${n:-0}; i++)); do
+    local e="(//*[local-name()='entry'])[$i]"
+    title=$(xp "normalize-space($e/*[local-name()='title'])" <<<"$feed")
+    author=$(xp "normalize-space($e/*[local-name()='author'][1]/*[local-name()='name'])" <<<"$feed")
+    local m j type href
+    m=$(xp "count($e/*[local-name()='link'][starts-with(@rel,'http://opds-spec.org/acquisition')])" <<<"$feed"); m=${m%.*}
+    for ((j = 1; j <= ${m:-0}; j++)); do
+      local l="($e/*[local-name()='link'][starts-with(@rel,'http://opds-spec.org/acquisition')])[$j]"
+      type=$(xp "string($l/@type)" <<<"$feed")
+      href=$(xp "string($l/@href)" <<<"$feed")
+      printf '%s\t%s\t%s\t%s\t%s\n' "$i" "$title" "$author" "$type" "$(absurl "$href" "$base")"
+    done
+  done
+}
+
+short_fmt() {
+  local t=${1%%;*}; t=${t##*/}; t=${t#x-}
+  case $t in
+    epub*) echo epub ;;
+    mobipocket*) echo mobi ;;
+    fb2+zip|fictionbook*zip) echo fb2.zip ;;
+    fb2*|fictionbook*) echo fb2 ;;
+    *) echo "${t%%+*}" ;;
+  esac
+}
+
+cmd=${1:-}; q=${2:-}
+[[ -n $cmd && -n $q ]] || { sed -n '2,13p' "$0"; exit 1; }
+
+url=$(search_url "$q")
+feed=$(fetch "$url") || die "search failed: $url"
+rows=$(entries "$feed" "$url")
+[[ -n $rows ]] || die "nothing found for: $q"
+
+case $cmd in
+  search)
+    awk -F'\t' '{k=$1; if(!(k in seen)){seen[k]=1; order[++c]=k; t[k]=$2; a[k]=$3} f[k]=f[k] " " $4}
+      END{for(i=1;i<=c;i++){k=order[i]; printf "%3d. %s — %s\n     %s\n", k, t[k], a[k], f[k]}}' \
+      <<<"$rows" | while IFS= read -r line; do
+        if [[ $line == "     "* ]]; then
+          out="     "; for t in $line; do out+="$(short_fmt "$t") "; done; echo "$out"
+        else echo "$line"; fi
+      done
+    ;;
+  get)
+    n=${3:?entry number required}; want=${4:-}; outdir=${5:-.}
+    mkdir -p "$outdir"
+    pick=""
+    while IFS=$'\t' read -r i title author type href; do
+      [[ $i == "$n" ]] || continue
+      if [[ -z $want || $(short_fmt "$type") == "$want"* ]]; then pick="$title"$'\t'"$author"$'\t'"$type"$'\t'"$href"; break; fi
+    done <<<"$rows"
+    [[ -n $pick ]] || die "entry $n has no ${want:-downloadable} format"
+    IFS=$'\t' read -r title author type href <<<"$pick"
+    ext=$(short_fmt "$type")
+    author=${author%% & *}                       # first author only
+    name=$(tr '/:' '__' <<<"$author - $title" | cut -c1-120)
+    file="$outdir/$name.$ext"
+    curl -fsSL -A "$UA" -o "$file" "$href" || die "download failed: $href"
+    echo "$file"
+    ;;
+  *) die "unknown command: $cmd" ;;
+esac

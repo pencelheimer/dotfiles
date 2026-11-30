@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# @vicinae.schemaVersion 1
+# @vicinae.title Pick Project
+# @vicinae.mode silent
+# @vicinae.icon 📑
+# @vicinae.description Pick the project dir and open it in kitty
+
+LAUNCHER=(vicinae dmenu -n "Select Dir:")
+# LAUNCHER=(rofi -dmenu -i -p "Select Dir:")
+# LAUNCHER=(fzf --prompt="Select Dir: ")
+
+# TODO(pencelheimer): launch the session or focus existing window (set kitty window id with the path)
+OPEN=(kitty)
+
+# bookmarks
+bookmarks=(
+    "$HOME/.local/share/chezmoi"
+)
+
+# search directories
+search_dirs=(
+    "$HOME/documents/nure"
+    "$HOME/projects"
+)
+
+found=$(fd . "${search_dirs[@]}" --type=dir --max-depth=2 --full-path 2>/dev/null)
+
+# combine found directories, bookmarks, and "default"
+# pipe to sed to strip "$HOME/"
+options=$(printf "%s\n%s\n" "$found" "${bookmarks[@]}" | grep -v '^$' | sed "s|^$HOME/||")
+
+# pipe the options into the launcher
+selected=$(printf "%s\n" "$options" | "${LAUNCHER[@]}")
+
+# exit if nothing was selected
+if [ -z "$selected" ]; then
+    exit 0
+fi
+
+full_path="$HOME/$selected"
+
+# open the option
+"${OPEN[@]}" $full_path

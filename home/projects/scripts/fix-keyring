@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# @vicinae.schemaVersion 1
+# @vicinae.title Fix Keyring
+# @vicinae.mode terminal
+# @vicinae.icon 🔐
+# @vicinae.description Fix the pacman keyrings
+
+sudo pacman -Sy archlinux-keyring cachyos-keyring
+sudo pacman-key --populate
+sudo pacman -Syy
