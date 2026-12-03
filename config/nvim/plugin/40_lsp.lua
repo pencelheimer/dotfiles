@@ -26,6 +26,7 @@ Config.now_if_args(function()
     'tsgo',
     'kotlin_lsp',
     'hls',
-    'dsty'
+    'dsty',
+    'teal_ls'
   })
 end)
