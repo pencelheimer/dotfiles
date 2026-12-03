@@ -12,6 +12,7 @@ files = [
     "outputs.toml",
     "workspaces.toml",
     "keybinds.toml",
+    "global-shortcuts.toml",
     "rules/layerrules.toml",
     "rules/windowrules.toml",
 ]

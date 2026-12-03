@@ -1,0 +1,5 @@
+# Overrides for shortcuts that apps register through the GlobalShortcuts portal.
+# List IDs with `umbriel global-shortcuts`. An empty value disables a shortcut.
+
+[global_shortcuts."com.anthropic.Claude"]
+"9970252270F6509000E7B306DCD4D366-Ctrl+Alt+Space" = ""
