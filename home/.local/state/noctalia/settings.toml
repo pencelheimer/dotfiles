@@ -432,16 +432,7 @@ visualization = "none"
 [widget.tray]
 detached_panel = false
 drawer_item_size = 20.0
-pinned = [
-    "TelegramDesktop",
-    "KDE Connect Indicator",
-    "Shelly",
-    "Bitwarden",
-    "Vesktop",
-    "shelly.shellyorg.Notifications",
-    "udiskie",
-    "steam"
-]
+pinned = [ "TelegramDesktop", "KDE Connect Indicator", "Shelly", "Bitwarden", "Vesktop", "steam", "zapfast" ]
 
 [widget.widget]
 type = "conqazht/share-wifi:widget"

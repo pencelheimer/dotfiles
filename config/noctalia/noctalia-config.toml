@@ -398,8 +398,7 @@ pinned = [
     "Shelly",
     "Bitwarden",
     "Vesktop",
-    "shelly.shellyorg.Notifications",
-    "udiskie"
+    "shelly.shellyorg.Notifications"
 ]
 
 [widget.workspaces]

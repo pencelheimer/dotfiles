@@ -45,7 +45,7 @@ setup: services dconf user-dirs mpv yazi tealdeer
 # Enable user systemd units
 services:
     systemctl --user daemon-reload
-    systemctl --user enable --now kdeconnect.service kdeconnect-indicator.service udiskie.service tldr-update.timer
+    systemctl --user enable --now kdeconnect.service kdeconnect-indicator.service tldr-update.timer
 
 # Load dconf
 dconf:
