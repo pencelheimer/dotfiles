@@ -79,7 +79,9 @@ auto_locate = true
 
 [lockscreen]
 blurred_desktop = true
+dnd = true
 fingerprint = false
+grace_period_seconds = 5
 
 [lockscreen_widgets]
 enabled = true
@@ -92,7 +94,11 @@ widget_order = [
     "lockscreen-login-box@DP-4",
     "lockscreen-login-box@DP-3",
     "lockscreen-login-box@eDP-1",
-    "lockscreen-widget-0000000000000001"
+    "lockscreen-widget-0000000000000001",
+    "lockscreen-widget-0000000000000002",
+    "lockscreen-widget-0000000000000003",
+    "lockscreen-login-box@sunshine",
+    "lockscreen-widget-0000000000000004"
 ]
 
     [lockscreen_widgets.grid]
@@ -123,6 +129,8 @@ widget_order = [
         show_keyboard_layout = true
         show_login_button = true
         show_media = true
+        show_media_controls = true
+        show_password_reveal = true
         show_session_buttons = true
         show_unlock_hint = true
         show_weather = true
@@ -150,6 +158,8 @@ widget_order = [
         show_keyboard_layout = true
         show_login_button = true
         show_media = true
+        show_media_controls = true
+        show_password_reveal = true
         show_session_buttons = true
         show_unlock_hint = true
         show_weather = true
@@ -157,11 +167,11 @@ widget_order = [
     [lockscreen_widgets.widget."lockscreen-login-box@HDMI-A-1"]
     box_height = 196.0
     box_width = 810.0
-    cx = 640.0
-    cy = 601.5
+    cx = 320.0
+    cy = 300.75
     output = "HDMI-A-1"
-    placement_height = 1600.0
-    placement_width = 2560.0
+    placement_height = 800.0
+    placement_width = 1280.0
     rotation = 0.0
     type = "login_box"
 
@@ -177,6 +187,8 @@ widget_order = [
         show_keyboard_layout = true
         show_login_button = true
         show_media = true
+        show_media_controls = true
+        show_password_reveal = true
         show_session_buttons = true
         show_unlock_hint = true
         show_weather = true
@@ -204,6 +216,8 @@ widget_order = [
         show_keyboard_layout = true
         show_login_button = true
         show_media = true
+        show_media_controls = true
+        show_password_reveal = true
         show_session_buttons = true
         show_unlock_hint = true
         show_weather = true
@@ -231,6 +245,8 @@ widget_order = [
         show_keyboard_layout = true
         show_login_button = true
         show_media = true
+        show_media_controls = true
+        show_password_reveal = true
         show_session_buttons = true
         show_unlock_hint = true
         show_weather = true
@@ -258,8 +274,39 @@ widget_order = [
         show_keyboard_layout = true
         show_login_button = true
         show_media = true
+        show_media_controls = true
+        show_password_reveal = true
         show_session_buttons = true
         show_unlock_hint = false
+        show_weather = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@sunshine"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 480.0
+    cy = 358.0
+    output = "sunshine"
+    placement_height = 540.0
+    placement_width = 960.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@sunshine".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_media_controls = true
+        show_password_reveal = true
+        show_session_buttons = true
+        show_unlock_hint = true
         show_weather = true
 
     [lockscreen_widgets.widget."lockscreen-login-box@winit"]
@@ -285,6 +332,8 @@ widget_order = [
         show_keyboard_layout = true
         show_login_button = true
         show_media = true
+        show_media_controls = true
+        show_password_reveal = true
         show_session_buttons = true
         show_unlock_hint = true
         show_weather = true
@@ -307,6 +356,48 @@ widget_order = [
         center_text = true
         clock_style = "digital"
         format = "{:%H:%M:%S}"
+
+    [lockscreen_widgets.widget.lockscreen-widget-0000000000000002]
+    box_height = 0.0
+    box_width = 0.0
+    cx = 960.0
+    cy = 988.0
+    output = "eDP-1"
+    placement_height = 1080.0
+    placement_width = 1920.0
+    rotation = 0.0
+    type = "media_player"
+
+        [lockscreen_widgets.widget.lockscreen-widget-0000000000000002.settings]
+        background_opacity = 0.8
+        background_radius = 0
+        layout = "horizontal"
+
+    [lockscreen_widgets.widget.lockscreen-widget-0000000000000003]
+    box_height = 0.0
+    box_width = 0.0
+    cx = 960.0
+    cy = 858.75
+    output = "eDP-1"
+    placement_height = 1080.0
+    placement_width = 1920.0
+    rotation = 0.0
+    type = "weather"
+
+    [lockscreen_widgets.widget.lockscreen-widget-0000000000000004]
+    box_height = 48.0
+    box_width = 80.0
+    cx = 1864.0
+    cy = 1036.0
+    output = "eDP-1"
+    placement_height = 1080.0
+    placement_width = 1920.0
+    rotation = 0.0
+    type = "yocraft/battery-widget:widget"
+
+        [lockscreen_widgets.widget.lockscreen-widget-0000000000000004.settings]
+        label_content = "percent"
+        layout = "horizontal"
 
 [nightlight]
 temperature_day = 5500
@@ -338,7 +429,8 @@ enabled = [
     "noctalia/umbriel-companion",
     "egno/vial_keymap",
     "piero-93/battery-power-management",
-    "noctalia/screen_recorder"
+    "noctalia/screen_recorder",
+    "yocraft/battery-widget"
 ]
 
 [shell]
@@ -370,7 +462,7 @@ builtin = "Nord"
 community_palette = "Gruber Darker"
 mode = "dark"
 source = "wallpaper"
-wallpaper_scheme = "vibrant"
+wallpaper_scheme = "faithful"
 
     [theme.templates]
     builtin_ids = [ "gtk3", "gtk4", "luciole", "qt", "umbriel" ]
@@ -378,20 +470,22 @@ wallpaper_scheme = "vibrant"
 
 [wallpaper]
 directory = "/home/pencelheimer/pictures/wallpapers"
-fill_mode = "stretch"
 transition_on_startup = true
 
     [wallpaper.automation]
     enabled = true
 
     [wallpaper.default]
-    path = "/home/pencelheimer/pictures/wallpapers/underwater-pixel.jpg"
+    path = "/home/pencelheimer/pictures/wallpapers/xp-pixel.png"
 
     [wallpaper.last]
-    path = "/home/pencelheimer/pictures/wallpapers/underwater-pixel.jpg"
+    path = "/home/pencelheimer/pictures/wallpapers/xp-pixel.png"
+
+    [wallpaper.monitors.HDMI-A-1]
+    path = "/home/pencelheimer/pictures/wallpapers/dankgnu.png"
 
     [wallpaper.monitors.eDP-1]
-    path = "/home/pencelheimer/pictures/wallpapers/underwater-pixel.jpg"
+    path = "/home/pencelheimer/pictures/wallpapers/xp-pixel.png"
 
 [widget.Test]
 type = "custom_button"
@@ -427,7 +521,6 @@ type = "noctalia/screen_recorder:recorder"
 
 [widget.sysmon]
 stat = "ram_pct"
-visualization = "none"
 
 [widget.tray]
 detached_panel = false

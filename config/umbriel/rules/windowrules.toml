@@ -8,6 +8,11 @@ match.app_id = "^org[.]kde[.]kdeconnect[.]handler$"
 default_floating = true
 
 [[window_rule]]
+match.app_id = "^com[.]t3tools[.]T3Code$"
+default_workspace = "terminal"
+default_scrolling_extent = 1.0
+
+[[window_rule]]
 match.app_id = "^com[.]anthropic[.]Claude$"
 default_workspace = "terminal"
 default_scrolling_extent = 1.0
