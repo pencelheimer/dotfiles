@@ -466,7 +466,7 @@ wallpaper_scheme = "faithful"
 
     [theme.templates]
     builtin_ids = [ "gtk3", "gtk4", "luciole", "qt", "umbriel" ]
-    community_ids = [ "vicinae", "obs", "prismlauncher", "steam", "telegram", "zathura" ]
+    community_ids = [ "telegram", "zapfast", "prismlauncher", "steam", "vicinae", "obs", "zathura" ]
 
 [wallpaper]
 directory = "/home/pencelheimer/pictures/wallpapers"
