@@ -45,7 +45,7 @@ setup: services flatpaks dconf user-dirs mpv yazi tealdeer
 # Enable user systemd units
 services:
     systemctl --user daemon-reload
-    systemctl --user enable --now kdeconnect.service kdeconnect-indicator.service tldr-update.timer bitwarden-ssh-agent.socket
+    systemctl --user enable --now kdeconnect.service kdeconnect-indicator.service tldr-update.timer bitwarden-ssh-agent.socket kbd-backlight-resync.service
 
 # Install Flatpak apps from setup/flatpaks
 flatpaks:

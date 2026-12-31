@@ -1,0 +1,14 @@
+[Unit]
+Description=Re-sync ThinkPad keyboard backlight with its restored level
+# After boot the EC reports the restored level while the LEDs stay dark;
+# going through 0 makes it apply the level for real.
+# Needs an active session: brightnessctl sets the level through logind.
+After=graphical-session.target
+ConditionPathExists=/sys/class/leds/tpacpi::kbd_backlight
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'd=tpacpi::kbd_backlight; l=$$(brightnessctl -d $$d get) && brightnessctl -q -d $$d set 0 && brightnessctl -q -d $$d set $$l'
+
+[Install]
+WantedBy=graphical-session.target
