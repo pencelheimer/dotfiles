@@ -1,0 +1,21 @@
+#!/bin/sh
+# Forward one SSH agent connection (fd 0, from systemd) to Bitwarden, starting it if needed.
+app=com.bitwarden.desktop
+agent="$HOME/.var/app/$app/data/.bitwarden-ssh-agent.sock"
+
+# connect instead of testing the file: a stale socket may be left behind
+alive() { socat -u OPEN:/dev/null UNIX-CONNECT:"$agent" 2>/dev/null; }
+
+if ! alive; then
+    # the fixed unit name makes parallel launches a no-op
+    systemd-run --user --quiet --collect --unit=bitwarden-on-demand \
+        --setenv=BITWARDEN_SSH_AUTH_SOCK="$agent" flatpak run "$app" </dev/null 2>/dev/null
+    tries=240 # x 0.5s = 2 minutes
+    until alive; do
+        tries=$((tries - 1))
+        [ "$tries" -gt 0 ] || { echo "Bitwarden's SSH agent did not start; is it enabled?" >&2; exit 1; }
+        sleep 0.5
+    done
+fi
+
+exec socat FD:0 UNIX-CONNECT:"$agent"

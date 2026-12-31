@@ -5,8 +5,9 @@ set -gx EDITOR nvim
 set -gx MANPAGER nvim +Man!
 set -gx PAGER bat
 
-test -S ~/.bitwarden-ssh-agent.sock
-and set -gx SSH_AUTH_SOCK ~/.bitwarden-ssh-agent.sock
+set -gx BITWARDEN_SSH_AUTH_SOCK ~/.var/app/com.bitwarden.desktop/data/.bitwarden-ssh-agent.sock
+# clients use the systemd socket, which starts Bitwarden on demand (bitwarden-ssh-agent.socket)
+set -gx SSH_AUTH_SOCK "$XDG_RUNTIME_DIR/bitwarden-ssh-agent.sock"
 
 set -gx TMUX_TMPDIR "$XDG_RUNTIME_DIR"
 

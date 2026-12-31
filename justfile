@@ -5,7 +5,7 @@ home := env("STOW_TARGET", home_directory())
 # Directories that must exist as real dirs before stowing, so stow links
 # the files inside them instead of folding the whole dir into the repo
 # (apps/plugins write their own files there).
-real_dirs := ".config .config/systemd/user .config/mpv/scripts .config/yazi .config/obs-studio/basic .config/tealdeer pictures .local/state/noctalia .local/bin .agents/skills .claude projects"
+real_dirs := ".config .config/systemd/user .config/mpv/scripts .config/yazi .config/obs-studio/basic .config/tealdeer pictures .local/state/noctalia .local/bin .local/share/flatpak/overrides .var/app/com.bitwarden.desktop/data .agents/skills .claude projects"
 
 # config/ -> ~/.config, home/ -> ~
 stow_config := "stow --dir=" + justfile_directory() + " --target=" + home / ".config"
@@ -40,12 +40,17 @@ check:
     {{ stow_home }} --no --verbose --restow home
 
 # Run all post-link setup steps
-setup: services dconf user-dirs mpv yazi tealdeer
+setup: services flatpaks dconf user-dirs mpv yazi tealdeer
 
 # Enable user systemd units
 services:
     systemctl --user daemon-reload
-    systemctl --user enable --now kdeconnect.service kdeconnect-indicator.service tldr-update.timer
+    systemctl --user enable --now kdeconnect.service kdeconnect-indicator.service tldr-update.timer bitwarden-ssh-agent.socket
+
+# Install Flatpak apps from setup/flatpaks
+flatpaks:
+    flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+    sed -e 's/#.*//' -e '/^\s*$/d' setup/flatpaks | xargs -r flatpak install --noninteractive flathub
 
 # Load dconf
 dconf:

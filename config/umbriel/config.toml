@@ -15,6 +15,7 @@ files = [
     "global-shortcuts.toml",
     "rules/layerrules.toml",
     "rules/windowrules.toml",
+    "rules/securityrules.toml",
 ]
 
 [input]

@@ -4,9 +4,10 @@
 # tooling
 stow
 just
+flatpak
+socat
 
 # apps
-bitwarden
 telegram-desktop
 noctalia
 obs-studio

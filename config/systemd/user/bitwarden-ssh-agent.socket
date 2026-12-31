@@ -1,0 +1,12 @@
+[Unit]
+Description=Bitwarden SSH agent (starts Bitwarden on demand)
+
+[Socket]
+ListenStream=%t/bitwarden-ssh-agent.sock
+SocketMode=0600
+RemoveOnStop=yes
+# One proxy per connection, so a failed or cancelled unlock only affects its caller
+Accept=yes
+
+[Install]
+WantedBy=sockets.target

@@ -1,0 +1,4 @@
+# Flatpak apps installed from Flathub by `just flatpaks`.
+# One app ID per line; `#` starts a comment.
+
+com.bitwarden.desktop

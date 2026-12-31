@@ -1,0 +1,9 @@
+[Unit]
+Description=Bitwarden SSH agent connection
+CollectMode=inactive-or-failed
+
+[Service]
+ExecStart=%h/.local/bin/bitwarden-ssh-proxy
+StandardInput=socket
+StandardOutput=journal
+StandardError=journal
