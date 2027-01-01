@@ -104,15 +104,15 @@
 "Mod+2"                 = "workspace-switch browser"
 "Mod+3"                 = "workspace-switch other"
 "Mod+4"                 = "workspace-switch social"
-"Mod+5"                 = "workspace-switch 5"
-"Mod+6"                 = "workspace-switch 6"
+"Mod+5"                 = "workspace-switch --index 5"
+"Mod+6"                 = "workspace-switch --index 6"
 
 "Mod+Shift+1"           = "column-move-to-workspace terminal"
 "Mod+Shift+2"           = "column-move-to-workspace browser"
 "Mod+Shift+3"           = "column-move-to-workspace other"
 "Mod+Shift+4"           = "column-move-to-workspace social"
-"Mod+Shift+5"           = "column-move-to-workspace 5"
-"Mod+Shift+6"           = "column-move-to-workspace 6"
+"Mod+Shift+5"           = "column-move-to-workspace --index 5"
+"Mod+Shift+6"           = "column-move-to-workspace --index 6"
 
 # MOUSE WHEEL BINDINGS
 "Mod+WheelDown"         = { action = "workspace-next", cooldown_ms = 150 }

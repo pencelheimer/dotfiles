@@ -1,6 +1,9 @@
 [general]
 mod_key = "Super"
 autostart = [
+    # Umbriel starts on an unnamed dynamic workspace placed after the named ones,
+    # and has no option for the initial workspace, so switch to "terminal" at login.
+    "umbriel msg workspace-switch terminal",
     "noctalia"
 ]
 xwayland = true
